@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Мир котиков — мур-р-р добро пожаловать</title>
+<meta name="description" content="Уютный одностраничный сайт про котиков: породы, факты, тест «какой ты кот», галерея настроений и цитаты от лица котов." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #FFF8F0;
+    --peach: #FFB88C;
+    --mint: #A8DADC;
+    --lavender: #C8B6E2;
+    --ink: #3A2E2E;
+    --card: #FFFFFF;
+    --shadow: 0 8px 24px rgba(58, 46, 46, 0.08);
+    --radius: 24px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Nunito', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 { font-family: 'Baloo 2', cursive; line-height: 1.2; }
+
+  section { padding: 90px 20px; max-width: 1100px; margin: 0 auto; }
+
+  .section-title {
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .section-sub {
+    text-align: center;
+    max-width: 560px;
+    margin: 0 auto 48px;
+    opacity: 0.75;
+  }
+
+  /* paw cursor on interactive things */
+  button, .btn, .breed-card, .fact-head, .mood-card, .quiz-option, .nav-links a, .soc {
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><text y='24' font-size='24'>🐾</text></svg>") 16 16, pointer;
+  }
+
+  /* ===== NAV ===== */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    background: rgba(255, 248, 240, 0.75);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transform: translateY(-100%);
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+  }
+  .nav.visible { transform: translateY(0); box-shadow: var(--shadow); }
+  .nav-logo { font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 1.2rem; }
+  .nav-links { display: flex; gap: 20px; list-style: none; flex-wrap: wrap; }
+  .nav-links a {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 6px 12px;
+    border-radius: 20px;
+    transition: background 0.25s;
+  }
+  .nav-links a:hover { background: var(--peach); }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 20px 60px;
+    position: relative;
+  }
+  .hero h1 {
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    font-weight: 800;
+    max-width: 800px;
+    text-wrap: balance;
+  }
+  .hero h1 .accent { color: transparent; -webkit-text-stroke: 2px var(--peach); }
+  .hero p {
+    margin: 18px auto 34px;
+    max-width: 520px;
+    font-size: 1.1rem;
+    opacity: 0.8;
+    text-wrap: pretty;
+  }
+  .btn {
+    display: inline-block;
+    background: var(--peach);
+    color: var(--ink);
+    font-family: 'Baloo 2', cursive;
+    font-weight: 700;
+    font-size: 1.05rem;
+    padding: 14px 32px;
+    border: none;
+    border-radius: 30px;
+    text-decoration: none;
+    box-shadow: var(--shadow);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .btn:hover { transform: translateY(-5px) scale(1.03); box-shadow: 0 14px 30px rgba(255, 184, 140, 0.5); }
+
+  /* ===== CSS CAT ===== */
+  .cat {
+    position: relative;
+    width: 180px;
+    height: 150px;
+    margin: 40px auto 10px;
+  }
+  .cat-body {
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 130px; height: 85px;
+    background: var(--lavender);
+    border-radius: 60px 60px 40px 40px;
+  }
+  .cat-head {
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 96px; height: 82px;
+    background: var(--lavender);
+    border-radius: 46px;
+    z-index: 2;
+  }
+  .cat-ear {
+    position: absolute;
+    top: -14px;
+    width: 0; height: 0;
+    border-left: 16px solid transparent;
+    border-right: 16px solid transparent;
+    border-bottom: 28px solid var(--lavender);
+    border-radius: 6px;
+  }
+  .cat-ear.left { left: 6px; transform: rotate(-12deg); }
+  .cat-ear.right { right: 6px; transform: rotate(12deg); }
+  .cat-eye {
+    position: absolute;
+    top: 32px;
+    width: 12px; height: 14px;
+    background: var(--ink);
+    border-radius: 50%;
+    animation: blink 4s infinite;
+  }
+  .cat-eye.left { left: 24px; }
+  .cat-eye.right { right: 24px; }
+  @keyframes blink {
+    0%, 90%, 100% { transform: scaleY(1); }
+    93%, 96% { transform: scaleY(0.08); }
+  }
+  .cat-nose {
+    position: absolute;
+    top: 48px; left: 50%;
+    transform: translateX(-50%);
+    width: 10px; height: 7px;
+    background: var(--peach);
+    border-radius: 40% 40% 60% 60%;
+  }
+  .cat-mouth {
+    position: absolute;
+    top: 55px; left: 50%;
+    transform: translateX(-50%);
+    width: 20px; height: 9px;
+    border-bottom: 2.5px solid var(--ink);
+    border-radius: 0 0 50% 50%;
+  }
+  .cat-whisker { position: absolute; width: 26px; height: 2px; background: rgba(58,46,46,0.4); border-radius: 2px; }
+  .cat-whisker.w1 { top: 50px; left: -18px; transform: rotate(8deg); }
+  .cat-whisker.w2 { top: 58px; left: -20px; transform: rotate(-4deg); }
+  .cat-whisker.w3 { top: 50px; right: -18px; transform: rotate(-8deg); }
+  .cat-whisker.w4 { top: 58px; right: -20px; transform: rotate(4deg); }
+  .cat-tail {
+    position: absolute;
+    bottom: 8px; right: -18px;
+    width: 16px; height: 70px;
+    background: var(--lavender);
+    border-radius: 10px;
+    transform-origin: bottom center;
+    animation: tail 2.4s ease-in-out infinite;
+  }
+  @keyframes tail {
+    0%, 100% { transform: rotate(-12deg); }
+    50% { transform: rotate(22deg); }
+  }
+  .cat-paw {
+    position: absolute;
+    bottom: -4px;
+    width: 26px; height: 16px;
+    background: var(--lavender);
+    border-radius: 12px;
+    filter: brightness(0.94);
+  }
+  .cat-paw.p1 { left: 34px; }
+  .cat-paw.p2 { right: 34px; }
+
+  /* ===== BREEDS ===== */
+  .breeds-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+  }
+  .breed-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    position: relative;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .breed-card:hover { transform: translateY(-10px) scale(1.04); }
+  .breed-card .emoji { font-size: 2.6rem; display: block; margin-bottom: 12px; }
+  .breed-card h3 { font-size: 1.25rem; margin-bottom: 8px; }
+  .breed-card p { font-size: 0.92rem; opacity: 0.78; }
+  .breed-card .purr {
+    position: absolute;
+    top: 12px; right: 16px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--peach);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.3s, transform 0.3s;
+  }
+  .breed-card:hover .purr { opacity: 1; transform: translateY(0); }
+
+  /* ===== FACTS (accordion) ===== */
+  .facts { max-width: 720px; }
+  .fact {
+    background: var(--card);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    transition: border-color 0.3s;
+  }
+  .fact.open { border-color: var(--mint); }
+  .fact-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 22px;
+    background: none;
+    border: none;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
+    text-align: left;
+  }
+  .fact-head .chev { transition: transform 0.3s; font-size: 1.1rem; color: var(--peach); }
+  .fact.open .chev { transform: rotate(180deg); }
+  .fact-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+  .fact-body p { padding: 0 22px 20px; opacity: 0.82; font-size: 0.95rem; }
+
+  /* ===== QUIZ ===== */
+  .quiz-box {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 40px 30px;
+    text-align: center;
+  }
+  .quiz-progress {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 26px;
+  }
+  .quiz-dot {
+    width: 34px; height: 8px;
+    border-radius: 8px;
+    background: rgba(58,46,46,0.12);
+    transition: background 0.3s;
+  }
+  .quiz-dot.done { background: var(--mint); }
+  .quiz-question { font-size: 1.3rem; margin-bottom: 24px; }
+  .quiz-options { display: grid; gap: 12px; }
+  .quiz-option {
+    background: var(--bg);
+    border: 2px solid rgba(58,46,46,0.08);
+    border-radius: 18px;
+    padding: 14px 18px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: var(--ink);
+    text-align: left;
+    transition: border-color 0.2s, background 0.2s, transform 0.2s;
+  }
+  .quiz-option:hover { border-color: var(--peach); background: #FFF1E5; transform: translateX(4px); }
+  .quiz-result .big-emoji { font-size: 4rem; display: block; margin-bottom: 12px; }
+  .quiz-result h3 { font-size: 1.6rem; margin-bottom: 12px; }
+  .quiz-result p { opacity: 0.8; margin-bottom: 26px; }
+
+  /* ===== MOODS ===== */
+  .moods-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 18px;
+  }
+  .mood-card {
+    background: var(--card);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    padding: 26px 14px;
+    text-align: center;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .mood-card:hover { transform: translateY(-8px) rotate(-2deg); }
+  .mood-card .emoji { font-size: 2.6rem; display: block; margin-bottom: 8px; }
+  .mood-card span:last-child { font-weight: 700; font-size: 0.9rem; }
+
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(58,46,46,0.55);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .lightbox.show { opacity: 1; pointer-events: auto; }
+  .lightbox-card {
+    background: var(--card);
+    border-radius: 28px;
+    padding: 50px 40px;
+    text-align: center;
+    max-width: 380px;
+    margin: 20px;
+    transform: scale(0.7);
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .lightbox.show .lightbox-card { transform: scale(1); }
+  .lightbox-card .emoji { font-size: 5.5rem; display: block; margin-bottom: 16px; }
+  .lightbox-card h3 { font-size: 1.5rem; margin-bottom: 8px; }
+  .lightbox-card p { opacity: 0.8; font-size: 0.95rem; }
+
+  /* ===== QUOTES ===== */
+  .quotes-wrap {
+    background: var(--mint);
+    border-radius: var(--radius);
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 50px 30px 30px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .quote-mark {
+    font-family: 'Baloo 2', cursive;
+    font-size: 4rem;
+    line-height: 1;
+    color: rgba(58,46,46,0.25);
+  }
+  .quote-text {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(1.15rem, 2.6vw, 1.5rem);
+    font-weight: 600;
+    min-height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.4s;
+  }
+  .quote-author { font-weight: 700; opacity: 0.7; margin-top: 8px; font-size: 0.9rem; }
+  .quote-nav { display: flex; gap: 12px; justify-content: center; margin-top: 24px; }
+  .quote-nav button {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 1.2rem;
+    font-weight: 700;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .quote-nav button:hover { transform: scale(1.12); background: var(--peach); }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--ink);
+    color: var(--bg);
+    text-align: center;
+    padding: 60px 20px 40px;
+    margin-top: 60px;
+    border-radius: 40px 40px 0 0;
+  }
+  footer h2 { font-size: 1.6rem; margin-bottom: 10px; }
+  footer p { opacity: 0.75; max-width: 480px; margin: 0 auto; font-size: 0.95rem; }
+  .socials { display: flex; gap: 14px; justify-content: center; margin: 26px 0; }
+  .soc {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: rgba(255,248,240,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    transition: transform 0.25s, background 0.25s;
+  }
+  .soc:hover { transform: translateY(-4px); background: var(--peach); }
+  .copyright { font-size: 0.85rem; opacity: 0.55; margin-top: 20px; }
+
+  /* ===== SCROLL REVEAL ===== */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 640px) {
+    section { padding: 60px 16px; }
+    .nav-links { gap: 6px; }
+    .nav-links a { font-size: 0.78rem; padding: 5px 8px; }
+    .quiz-box { padding: 30px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" id="nav" aria-label="Основная навигация">
+  <span class="nav-logo">🐱 Мир котиков</span>
+  <ul class="nav-links">
+    <li><a href="#breeds">Породы</a></li>
+    <li><a href="#facts">Факты</a></li>
+    <li><a href="#quiz">Тест</a></li>
+    <li><a href="#moods">Настроения</a></li>
+    <li><a href="#quotes">Цитаты</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="hero">
+  <div class="cat" aria-hidden="true">
+    <div class="cat-tail"></div>
+    <div class="cat-body"></div>
+    <div class="cat-paw p1"></div>
+    <div class="cat-paw p2"></div>
+    <div class="cat-head">
+      <div class="cat-ear left"></div>
+      <div class="cat-ear right"></div>
+      <div class="cat-eye left"></div>
+      <div class="cat-eye right"></div>
+      <div class="cat-nose"></div>
+      <div class="cat-mouth"></div>
+      <div class="cat-whisker w1"></div>
+      <div class="cat-whisker w2"></div>
+      <div class="cat-whisker w3"></div>
+      <div class="cat-whisker w4"></div>
+    </div>
+  </div>
+  <h1>Мур-р-р, <span class="accent">двуногий</span>. Ты вовремя.</h1>
+  <p>Это официальный портал котов для людей. Мы разрешили тебе зайти, полистать и восхититься. Гладить экран можно, но осторожно — мы всё чувствуем.</p>
+  <a class="btn" href="#breeds">Хочу больше котиков →</a>
+</header>
+
+<!-- BREEDS -->
+<section id="breeds">
+  <h2 class="section-title reveal">Породы котиков</h2>
+  <p class="section-sub reveal">Каждый кот уверен, что он — уникальная порода. Но люди любят классификации, так что держите.</p>
+  <div class="breeds-grid">
+    <article class="breed-card reveal">
+      <span class="purr">мрррр~</span>
+      <span class="emoji" aria-hidden="true">🦁</span>
+      <h3>Мейн-кун</h3>
+      <p>Размером с небольшого пони. Считает, что помещается у вас на коленях. Юридически прав.</p>
+    </article>
+    <article class="breed-card reveal">
+      <span class="purr">мрррр~</span>
+      <span class="emoji" aria-hidden="true">🇬🇧</span>
+      <h3>Британец</h3>
+      <p>Плюшевый аристократ. Обниматься не будет — у него дела: сидеть и осуждать.</p>
+    </article>
+    <article class="breed-card reveal">
+      <span class="purr">мрррр~</span>
+      <span class="emoji" aria-hidden="true">👽</span>
+      <h3>Сфинкс</h3>
+      <p>Шубу сдал в химчистку ещё в древнем Египте. Тёплый, как батарея в январе.</p>
+    </article>
+    <article class="breed-card reveal">
+      <span class="purr">мрррр~</span>
+      <span class="emoji" aria-hidden="true">🥞</span>
+      <h3>Шотландская вислоухая</h3>
+      <p>Уши сложены, как и мнение о вас. Смотрит взглядом «я всё видел, и мне есть что сказать».</p>
+    </article>
+    <article class="breed-card reveal">
+      <span class="purr">мрррр~</span>
+      <span class="emoji" aria-hidden="true">🎭</span>
+      <h3>Сиамская</h3>
+      <p>Оперная дива. Если её не слышно — проверьте, дома ли она. Спойлер: слышно всегда.</p>
+    </article>
+    <article class="breed-card reveal">
+      <span class="purr">мрррр~</span>
+      <span class="emoji" aria-hidden="true">🐆</span>
+      <h3>Бенгальская</h3>
+      <p>Мини-леопард с моторчиком. Скорость: от «сплю» до «потолок» за 0,3 секунды.</p>
+    </article>
+    <article class="breed-card reveal">
+      <span class="purr">мрррр~</span>
+      <span class="emoji" aria-hidden="true">☁️</span>
+      <h3>Рэгдолл</h3>
+      <p>Тряпичная кукла в хорошем смысле. Берёшь на руки — обмякает и делегирует вам своё тело.</p>
+    </article>
+    <article class="breed-card reveal">
+      <span class="purr">мрррр~</span>
+      <span class="emoji" aria-hidden="true">🌫️</span>
+      <h3>Русская голубая</h3>
+      <p>Серебристый интроверт. Любит вас глубоко внутри. Очень глубоко. Не покажет.</p>
+    </article>
+  </div>
+</section>
+
+<!-- FACTS -->
+<section id="facts">
+  <h2 class="section-title reveal">Факты о котиках</h2>
+  <p class="section-sub reveal">Нажимайте — раскроем служебную информацию. Только никому.</p>
+  <div class="facts">
+    <div class="fact reveal">
+      <button class="fact-head" aria-expanded="false">😴 Сколько коты спят на самом деле? <span class="chev">▾</span></button>
+      <div class="fact-body"><p>От 12 до 16 часов в сутки, а некоторые профессионалы — до 20. Это не лень, а энергосбережение: вдруг ночью придётся срочно бегать по коридору.</p></div>
+    </div>
+    <div class="fact reveal">
+      <button class="fact-head" aria-expanded="false">🎵 Как устроено мурчание? <span class="chev">▾</span></button>
+      <div class="fact-body"><p>Кот вибрирует гортанью с частотой 25–150 Гц. Учёные считают, что такие вибрации даже помогают заживлению костей. То есть кот на коленях — это медицинская процедура.</p></div>
+    </div>
+    <div class="fact reveal">
+      <button class="fact-head" aria-expanded="false">〰️ Зачем котам усы? <span class="chev">▾</span></button>
+      <div class="fact-body"><p>Вибриссы — это встроенный радар. Ими кот измеряет ширину проходов и потоки воздуха. Именно поэтому кот знает, что вы открыли холодильник, находясь в другой комнате.</p></div>
+    </div>
+    <div class="fact reveal">
+      <button class="fact-head" aria-expanded="false">👃 Нос кота уникален? <span class="chev">▾</span></button>
+      <div class="fact-body"><p>Да! Рисунок на носу кота уникален, как отпечаток пальца у человека. Носопечать — официальный кошачий паспорт.</p></div>
+    </div>
+    <div class="fact reveal">
+      <button class="fact-head" aria-expanded="false">🗣️ Мяуканье — это язык для людей <span class="chev">▾</span></button>
+      <div class="fact-body"><p>Взрослые коты почти не мяукают друг с другом — этот язык они изобрели специально для общения с людьми. То есть кот выучил ваш язык раньше, чем вы его.</p></div>
+    </div>
+    <div class="fact reveal">
+      <button class="fact-head" aria-expanded="false">🌀 Почему коты всегда приземляются на лапы? <span class="chev">▾</span></button>
+      <div class="fact-body"><p>Встроенный «рефлекс выпрямления»: гибкий позвоночник позволяет развернуть тело в полёте за доли секунды. Работает уже с семи недель. Гарантия — пожизненная.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <h2 class="section-title reveal">Тест: какой ты кот?</h2>
+  <p class="section-sub reveal">Четыре вопроса — и мы официально присвоим тебе кошачий архетип. Это серьёзная процедура.</p>
+  <div class="quiz-box reveal" id="quizBox" aria-live="polite"></div>
+</section>
+
+<!-- MOODS -->
+<section id="moods">
+  <h2 class="section-title reveal">Галерея настроений</h2>
+  <p class="section-sub reveal">У кота примерно пять состояний. Кликни на любое, чтобы рассмотреть поближе.</p>
+  <div class="moods-grid">
+    <button class="mood-card reveal" data-emoji="😴" data-title="Сонный" data-desc="Состояние по умолчанию. Не будить. Особенно если лежит на вашей клавиатуре — теперь это его клавиатура.">
+      <span class="emoji" aria-hidden="true">😴</span><span>Сонный</span>
+    </button>
+    <button class="mood-card reveal" data-emoji="😌" data-title="Довольный" data-desc="Достигается свежим кормом, тёплым пледом и полным подчинением домочадцев. Редкое, но прекрасное явление.">
+      <span class="emoji" aria-hidden="true">😌</span><span>Довольный</span>
+    </button>
+    <button class="mood-card reveal" data-emoji="😾" data-title="Возмущённый" data-desc="Вы посмели подвинуть кота. Или посмотрели на него не тем взглядом. Или просто существуете слишком громко.">
+      <span class="emoji" aria-hidden="true">😾</span><span>Возмущённый</span>
+    </button>
+    <button class="mood-card reveal" data-emoji="🐅" data-title="Охотник" data-desc="Зрачки на максимум, попа виляет, цель захвачена. Целью может быть муха, носок или ваша пятка под одеялом.">
+      <span class="emoji" aria-hidden="true">🐅</span><span>Охотник</span>
+    </button>
+    <button class="mood-card reveal" data-emoji="🌪️" data-title="Зумис" data-desc="3:00 ночи. Внутренний гепард требует пробежку по шкафам, шторам и вашей голове. Это не баг, это фича.">
+      <span class="emoji" aria-hidden="true">🌪️</span><span>Зумис</span>
+    </button>
+  </div>
+</section>
+
+<!-- QUOTES -->
+<section id="quotes">
+  <h2 class="section-title reveal">Цитаты от котиков</h2>
+  <p class="section-sub reveal">Мудрость, надиктованная лично. Печатали лапами, простите за опечатки.</p>
+  <div class="quotes-wrap reveal">
+    <div class="quote-mark" aria-hidden="true">“</div>
+    <p class="quote-text" id="quoteText"></p>
+    <p class="quote-author" id="quoteAuthor"></p>
+    <div class="quote-nav">
+      <button id="prevQuote" aria-label="Предыдущая цитата">←</button>
+      <button id="nextQuote" aria-label="Следующая цитата">→</button>
+    </div>
+  </div>
+</section>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Настроение кота крупным планом">
+  <div class="lightbox-card">
+    <span class="emoji" id="lbEmoji" aria-hidden="true"></span>
+    <h3 id="lbTitle"></h3>
+    <p id="lbDesc"></p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <h2>Спасибо, что зашёл, двуногий 🐾</h2>
+  <p>Теперь можешь идти. Но недалеко — вдруг нам понадобится открыть дверь, которую мы сами попросили закрыть.</p>
+  <div class="socials" aria-hidden="true">
+    <span class="soc">🐱</span>
+    <span class="soc">🐾</span>
+    <span class="soc">🧶</span>
+    <span class="soc">🐟</span>
+  </div>
+  <p class="copyright">© <span id="year"></span> Мир котиков. Все права принадлежат котам, включая ваши.<br />P.S. Мы знаем, почему коты так смотрят в стену в 3 утра. Вам лучше не знать.</p>
+</footer>
+
+<script>
+  // ===== NAV appears on scroll =====
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('visible', window.scrollY > 120);
+  }, { passive: true });
+
+  // ===== Scroll reveal =====
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+  // ===== Facts accordion =====
+  document.querySelectorAll('.fact-head').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const fact = btn.parentElement;
+      const body = fact.querySelector('.fact-body');
+      const isOpen = fact.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen);
+      body.style.maxHeight = isOpen ? body.scrollHeight + 'px' : '0';
+    });
+  });
+
+  // ===== Quiz =====
+  const quizData = [
+    {
+      q: 'Будильник звонит в 7 утра. Твои действия?',
+      options: [
+        { text: 'Какой будильник? Я сплю до обеда', type: 'sofa' },
+        { text: 'Уже час как не сплю и всех разбудил', type: 'zoomies' },
+        { text: 'Встаю тихо и наблюдаю за всеми из угла', type: 'hunter' },
+        { text: 'Встаю, только если рядом положат еду', type: 'boss' },
+      ],
+    },
+    {
+      q: 'Твоё идеальное место в доме?',
+      options: [
+        { text: 'Самая мягкая точка дивана. Центр. Вся', type: 'sofa' },
+        { text: 'Верх шкафа — оттуда видно всё', type: 'hunter' },
+        { text: 'Там, где я сейчас бегу. Везде. Одновременно', type: 'zoomies' },
+        { text: 'Любое место, откуда удобно раздавать указания', type: 'boss' },
+      ],
+    },
+    {
+      q: 'В доме появилась коробка. Что делаешь?',
+      options: [
+        { text: 'Сажусь в неё. Вопросов не принимаю', type: 'boss' },
+        { text: 'Устраиваю в ней засаду на проходящих', type: 'hunter' },
+        { text: 'Разгоняюсь и проверяю её на прочность', type: 'zoomies' },
+        { text: 'Оцениваю: подходит ли для сна? Если да — сплю', type: 'sofa' },
+      ],
+    },
+    {
+      q: 'Как ты выражаешь любовь?',
+      options: [
+        { text: 'Лежу рядом. Иногда. Если заслужили', type: 'boss' },
+        { text: 'Приношу «подарки» и жду восхищения', type: 'hunter' },
+        { text: 'Прибегаю на полной скорости и врезаюсь с любовью', type: 'zoomies' },
+        { text: 'Сплю на человеке. Это высшая награда', type: 'sofa' },
+      ],
+    },
+  ];
+
+  const quizResults = {
+    sofa: {
+      emoji: '🛋️',
+      title: 'Ты — ленивый диванный кот',
+      desc: 'Твоя суперсила — уют. Ты умеешь превратить любую поверхность в место для сна, а любой день — в выходной. Мир подождёт, подушка — нет.',
+    },
+    hunter: {
+      emoji: '🐅',
+      title: 'Ты — энергичный охотник',
+      desc: 'Ты всё замечаешь, всё контролируешь и всегда на шаг впереди. Красная точка от лазера до сих пор не поймана, но это временно.',
+    },
+    zoomies: {
+      emoji: '🌪️',
+      title: 'Ты — кот-зумис',
+      desc: 'В тебе живёт вечный двигатель. 3 часа ночи? Отличное время для марафона по коридору! Твоя энергия заряжает всех вокруг (и немного пугает).',
+    },
+    boss: {
+      emoji: '👑',
+      title: 'Ты — кот-начальник',
+      desc: 'Дом — твой офис, люди — твой персонал. Ты не просишь — ты изволишь. И, честно говоря, у тебя это отлично получается.',
+    },
+  };
+
+  const quizBox = document.getElementById('quizBox');
+  let quizStep = 0;
+  let quizAnswers = [];
+
+  function renderQuiz() {
+    if (quizStep < quizData.length) {
+      const item = quizData[quizStep];
+      const dots = quizData
+        .map((_, i) => '<span class="quiz-dot' + (i < quizStep ? ' done' : '') + '"></span>')
+        .join('');
+      quizBox.innerHTML =
+        '<div class="quiz-progress">' + dots + '</div>' +
+        '<h3 class="quiz-question">' + item.q + '</h3>' +
+        '<div class="quiz-options">' +
+        item.options
+          .map((o, i) => '<button class="quiz-option" data-i="' + i + '">' + o.text + '</button>')
+          .join('') +
+        '</div>';
+      quizBox.querySelectorAll('.quiz-option').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          quizAnswers.push(item.options[Number(btn.dataset.i)].type);
+          quizStep++;
+          renderQuiz();
+        });
+      });
+    } else {
+      const counts = {};
+      quizAnswers.forEach((t) => { counts[t] = (counts[t] || 0) + 1; });
+      const winner = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+      const r = quizResults[winner];
+      quizBox.innerHTML =
+        '<div class="quiz-result">' +
+        '<span class="big-emoji">' + r.emoji + '</span>' +
+        '<h3>' + r.title + '</h3>' +
+        '<p>' + r.desc + '</p>' +
+        '<button class="btn" id="restartQuiz">Пройти ещё раз 🐾</button>' +
+        '</div>';
+      document.getElementById('restartQuiz').addEventListener('click', () => {
+        quizStep = 0;
+        quizAnswers = [];
+        renderQuiz();
+      });
+    }
+  }
+  renderQuiz();
+
+  // ===== Mood lightbox =====
+  const lightbox = document.getElementById('lightbox');
+  const lbEmoji = document.getElementById('lbEmoji');
+  const lbTitle = document.getElementById('lbTitle');
+  const lbDesc = document.getElementById('lbDesc');
+  document.querySelectorAll('.mood-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      lbEmoji.textContent = card.dataset.emoji;
+      lbTitle.textContent = card.dataset.title;
+      lbDesc.textContent = card.dataset.desc;
+      lightbox.classList.add('show');
+    });
+  });
+  lightbox.addEventListener('click', () => lightbox.classList.remove('show'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') lightbox.classList.remove('show');
+  });
+
+  // ===== Quotes carousel =====
+  const quotes = [
+    { text: 'Я не толстый. У меня просто много любви внутри.', author: '— Барсик, философ дивана' },
+    { text: 'Закрытая дверь — это личное оскорбление. Открытая, впрочем, тоже.', author: '— Муся, эксперт по дверям' },
+    { text: 'Я скинул вашу кружку со стола, чтобы проверить гравитацию. Работает. Пожалуйста.', author: '— Кузя, младший научный сотрудник' },
+    { text: 'Вы не кормите меня. Вы приносите дань. Почувствуйте разницу.', author: '— Маркиз, налоговый инспектор' },
+    { text: 'Лучшее место для сна — то, где вы собирались сесть.', author: '— Соня, стратег' },
+    { text: 'Мяукаю в пустую миску не потому, что голоден. А потому что дно видно. Это трагедия.', author: '— Персик, драматург' },
+  ];
+  let quoteIndex = 0;
+  const quoteText = document.getElementById('quoteText');
+  const quoteAuthor = document.getElementById('quoteAuthor');
+
+  function showQuote(i) {
+    quoteText.style.opacity = 0;
+    quoteAuthor.style.opacity = 0;
+    setTimeout(() => {
+      quoteText.textContent = quotes[i].text;
+      quoteAuthor.textContent = quotes[i].author;
+      quoteText.style.opacity = 1;
+      quoteAuthor.style.opacity = 1;
+    }, 300);
+  }
+  showQuote(0);
+
+  let quoteTimer = setInterval(nextQuote, 4500);
+  function resetTimer() {
+    clearInterval(quoteTimer);
+    quoteTimer = setInterval(nextQuote, 4500);
+  }
+  function nextQuote() {
+    quoteIndex = (quoteIndex + 1) % quotes.length;
+    showQuote(quoteIndex);
+  }
+  document.getElementById('nextQuote').addEventListener('click', () => { nextQuote(); resetTimer(); });
+  document.getElementById('prevQuote').addEventListener('click', () => {
+    quoteIndex = (quoteIndex - 1 + quotes.length) % quotes.length;
+    showQuote(quoteIndex);
+    resetTimer();
+  });
+
+  // ===== Footer year =====
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
